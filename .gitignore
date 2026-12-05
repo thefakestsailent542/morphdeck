@@ -1,0 +1,35 @@
+# Environment & credentials (NEVER commit)
+.env
+.env.*
+!.env.example
+*.json
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/tsconfig.*.json
+*credentials*
+*service-account*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.secret
+.gcloud/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

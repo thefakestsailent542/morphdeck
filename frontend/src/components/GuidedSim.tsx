@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import {
   ArrowLeft,
   Calendar,
@@ -190,7 +191,20 @@ function makeOvertimePlan(base: PlanSnapshot): PlanSnapshot {
   return { ...next, outgoing_subject: msg.subject, outgoing_message: msg.body };
 }
 
+function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+        <rect x="1.5" y="1.5" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1.35" />
+        <path d="M5.5 1.5V12.5M5.5 7.5H12.5" stroke="currentColor" strokeWidth="1.25" />
+        <circle cx="9" cy="4.5" r="1.2" fill="#ddb775" />
+      </svg>
+    </span>
+  );
+}
+
 export function GuidedSim({ onOpenSandbox }: Props) {
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const [step, setStep] = useState<Step>("choose");
   const [baseSnapshot, setBaseSnapshot] = useState<PlanSnapshot>(INITIAL_SNAPSHOT);
   const [plan, setPlan] = useState<PlanSnapshot>(INITIAL_SNAPSHOT);
@@ -691,28 +705,221 @@ export function GuidedSim({ onOpenSandbox }: Props) {
   const lastMove = moves[moves.length - 1] ?? null;
   const sortedSchedule = [...plan.timeline].sort((a, b) => a.start_min - b.start_min);
 
+  // Scoped GSAP transitions between beats, respecting prefers-reduced-motion
+  useEffect(() => {
+    const root = shellRef.current;
+    if (!root) return;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        reduceMotion: "(prefers-reduced-motion: reduce)",
+        fullMotion: "(prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        const reduce = Boolean(context.conditions?.reduceMotion);
+
+        if (step === "choose") {
+          gsap.from(".js-choose-lead", {
+            opacity: 0,
+            y: reduce ? 0 : 10,
+            duration: reduce ? 0.16 : 0.34,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+          gsap.from(".js-choose-sub", {
+            opacity: 0,
+            y: reduce ? 0 : 8,
+            duration: reduce ? 0.16 : 0.3,
+            delay: reduce ? 0 : 0.05,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+          gsap.from(".choose-card", {
+            opacity: 0,
+            y: reduce ? 0 : 10,
+            scale: reduce ? 1 : 0.985,
+            duration: reduce ? 0.18 : 0.32,
+            delay: reduce ? 0 : 0.08,
+            stagger: reduce ? 0 : { amount: 0.1, ease: "power2.out" },
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+          return;
+        }
+
+        gsap.from(".guided-headline", {
+          opacity: 0,
+          y: reduce ? 0 : 6,
+          duration: reduce ? 0.14 : 0.24,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        const choiceTargets = root.querySelectorAll(
+          ".guided-choice-card, .guided-big-btn, .side-assist-col"
+        );
+        if (choiceTargets.length) {
+          gsap.from(choiceTargets, {
+            opacity: 0,
+            y: reduce ? 0 : 8,
+            scale: reduce ? 1 : 0.985,
+            duration: reduce ? 0.16 : 0.26,
+            stagger: reduce ? 0 : { amount: 0.08, ease: "power2.out" },
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+
+        if (step === "done") {
+          gsap.from(".guided-success-card", {
+            opacity: 0,
+            y: reduce ? 0 : 10,
+            scale: reduce ? 1 : 0.985,
+            duration: reduce ? 0.18 : 0.3,
+            stagger: reduce ? 0 : 0.06,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+          gsap.from(".guided-schedule-row", {
+            opacity: 0,
+            y: reduce ? 0 : 6,
+            duration: reduce ? 0.14 : 0.24,
+            delay: reduce ? 0 : 0.06,
+            stagger: reduce ? 0 : { amount: 0.1, ease: "power2.out" },
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          });
+        }
+      },
+      shellRef
+    );
+
+    return () => mm.revert();
+  }, [step]);
+
+  // Crisp entrance for move grade feedback strip when a new move lands
+  useEffect(() => {
+    const root = shellRef.current;
+    if (!root || !lastMove || isPlaying) return;
+    const el = root.querySelector(".move-grade-strip");
+    if (!el) return;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      { reduceMotion: "(prefers-reduced-motion: reduce)", fullMotion: "(prefers-reduced-motion: no-preference)" },
+      (context) => {
+        const reduce = Boolean(context.conditions?.reduceMotion);
+        gsap.from(el, {
+          opacity: 0,
+          y: reduce ? 0 : 6,
+          duration: reduce ? 0.14 : 0.24,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      },
+      shellRef
+    );
+    return () => mm.revert();
+  }, [lastMove?.id, isPlaying]);
+
+  // Crisp entrance for AI suggestion card when Gemini responds
+  useEffect(() => {
+    const root = shellRef.current;
+    if (!root || !ingeniousIdea) return;
+    const el = root.querySelector(".ingenious-card");
+    if (!el) return;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      { reduceMotion: "(prefers-reduced-motion: reduce)", fullMotion: "(prefers-reduced-motion: no-preference)" },
+      (context) => {
+        const reduce = Boolean(context.conditions?.reduceMotion);
+        gsap.from(el, {
+          opacity: 0,
+          y: reduce ? 0 : 8,
+          scale: reduce ? 1 : 0.985,
+          duration: reduce ? 0.14 : 0.25,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      },
+      shellRef
+    );
+    return () => mm.revert();
+  }, [ingeniousIdea]);
+
+  // Smooth reveal for custom event composer on Choose screen
+  useEffect(() => {
+    const root = shellRef.current;
+    if (!root || !showCustomForm) return;
+    const el = root.querySelector(".choose-custom-box");
+    if (!el) return;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      { reduceMotion: "(prefers-reduced-motion: reduce)", fullMotion: "(prefers-reduced-motion: no-preference)" },
+      (context) => {
+        const reduce = Boolean(context.conditions?.reduceMotion);
+        gsap.from(el, {
+          opacity: 0,
+          y: reduce ? 0 : 6,
+          duration: reduce ? 0.14 : 0.22,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      },
+      shellRef
+    );
+    return () => mm.revert();
+  }, [showCustomForm]);
+
+  const beatIndex =
+    step === "intro" ||
+    step === "playing_overflow" ||
+    step === "room_choice" ||
+    step === "playing_split" ||
+    step === "split_result" ||
+    step === "playing_bigger"
+      ? 1
+      : step === "speaker_intro" ||
+        step === "playing_speaker_clash" ||
+        step === "speaker_choice" ||
+        step === "playing_car" ||
+        step === "car_result"
+      ? 2
+      : step === "playing_curfew" || step === "curfew_choice" || step === "playing_success"
+      ? 3
+      : 4;
+
   // SCREEN 0: "Choose an event."
   if (step === "choose") {
     return (
-      <div className="guided-shell">
+      <div className="guided-shell" ref={shellRef}>
         <header className="guided-header">
-          <div className="guided-brand">MorphDeck</div>
+          <div className="guided-brand">
+            <BrandMark />
+            MorphDeck
+          </div>
           <button className="btn" onClick={() => setMoreOpen(true)}>
             More <ChevronDown size={14} />
           </button>
         </header>
 
         <div className="choose-wrap">
-          <h1 className="guided-headline" style={{ marginBottom: 8 }}>
-            Choose an event.
-          </h1>
-          <p className="choose-sub">
+          <div className="choose-kicker js-choose-lead">Interactive Architectural Event Studio</div>
+          <h1 className="choose-title js-choose-lead">Choose an event.</h1>
+          <p className="choose-sub js-choose-sub">
             Watch what goes wrong, test a fix (or consult AI for an out-of-the-box idea), and leave
             with a schedule and guest message that work.
           </p>
 
           <div className="choose-grid">
             <button className="choose-card" onClick={() => startEvent(INITIAL_SNAPSHOT)}>
+              <div className="choose-card-top">
+                <span className="choose-card-index">01 · SCENARIO</span>
+                <span className="choose-card-meta">60 guests · S$2,000</span>
+              </div>
               <div className="choose-card-title">Student AI Meetup</div>
               <div className="choose-card-desc">
                 60 people are coming. Your room only seats 40, budget is S$2,000, and your keynote
@@ -722,6 +929,10 @@ export function GuidedSim({ onOpenSandbox }: Props) {
             </button>
 
             <button className="choose-card" onClick={() => startEvent(MISSION_2_SNAPSHOT)}>
+              <div className="choose-card-top">
+                <span className="choose-card-index">02 · SCENARIO</span>
+                <span className="choose-card-meta">100 guests · S$2,400</span>
+              </div>
               <div className="choose-card-title">Hackathon Finals</div>
               <div className="choose-card-desc">
                 100 hackers are coming. Your room only seats 75, budget is S$2,400, and the lead
@@ -734,8 +945,12 @@ export function GuidedSim({ onOpenSandbox }: Props) {
               className="choose-card choose-card-custom"
               onClick={() => setShowCustomForm((v) => !v)}
             >
+              <div className="choose-card-top">
+                <span className="choose-card-index">03 · CUSTOM</span>
+                <span className="choose-card-meta">Gemini Live Build</span>
+              </div>
               <div className="choose-card-title">
-                <Sparkles size={16} style={{ verticalAlign: "-2px", marginRight: 6 }} />
+                <Sparkles size={16} style={{ verticalAlign: "-2px", marginRight: 6, color: "var(--brass)" }} />
                 Use my own event
               </div>
               <div className="choose-card-desc">
@@ -851,17 +1066,35 @@ export function GuidedSim({ onOpenSandbox }: Props) {
       : null;
 
   return (
-    <div className="guided-shell">
-      {/* MINIMAL HEADER WITH CLEAR BUDGET PILL */}
+    <div className="guided-shell" ref={shellRef}>
+      {/* ARCHITECTURAL HEADER WITH 3-BEAT RAIL & CLEAR BUDGET PILL */}
       <header className="guided-header">
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div className="guided-brand">MorphDeck</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="guided-brand">
+            <BrandMark />
+            MorphDeck
+          </div>
+          <span className="header-divider" aria-hidden="true" />
           <button className="quiet-link" onClick={() => setStep("choose")}>
             <ArrowLeft size={13} /> Choose an event
           </button>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <nav className="step-rail" aria-label="Simulation progress">
+          <span className={`step-rail-node ${beatIndex === 1 ? "active" : beatIndex > 1 ? "done" : ""}`}>
+            01 Seating
+          </span>
+          <span className="step-rail-sep">/</span>
+          <span className={`step-rail-node ${beatIndex === 2 ? "active" : beatIndex > 2 ? "done" : ""}`}>
+            02 Speaker
+          </span>
+          <span className="step-rail-sep">/</span>
+          <span className={`step-rail-node ${beatIndex === 3 ? "active" : beatIndex > 3 ? "done" : ""}`}>
+            03 Curfew
+          </span>
+        </nav>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div className={`budget-clarity-pill ${budgetLeft < 0 ? "over" : ""}`}>
             Budget: <strong>S${totalSpent.toLocaleString()}</strong> / S${plan.budget.toLocaleString()}
             <span>
@@ -883,22 +1116,24 @@ export function GuidedSim({ onOpenSandbox }: Props) {
       {step !== "done" ? (
         <>
           <div className="guided-canvas-wrap">
-            <VenueSimCanvas
-              plan={plan}
-              ghostPlan={null}
-              simTimeMin={simTimeMin}
-              isPlaying={isPlaying}
-              splitRoom={splitRoom}
-              onClickVenue={() => {}}
-              onClickEntrance={() => {}}
-              onClickStage={() => {}}
-            />
+            <div className="guided-canvas-inner">
+              <VenueSimCanvas
+                plan={plan}
+                ghostPlan={null}
+                simTimeMin={simTimeMin}
+                isPlaying={isPlaying}
+                splitRoom={splitRoom}
+                onClickVenue={() => {}}
+                onClickEntrance={() => {}}
+                onClickStage={() => {}}
+              />
+            </div>
           </div>
 
           {/* VISIBLE CHESS-STYLE FEEDBACK + EXPLANATION OF WHY (Never hidden in More!) */}
           {lastMove && !isPlaying && (
-            <div className="move-grade-strip">
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 9 }}>
+            <div className={`move-grade-strip tone-${lastMove.grade}`}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                 <span className={`grade-chip grade-${lastMove.grade === "Brilliant" ? "Excellent" : lastMove.grade}`}>
                   {lastMove.symbol} {lastMove.grade}
                 </span>
@@ -953,7 +1188,10 @@ export function GuidedSim({ onOpenSandbox }: Props) {
           {(live.connected || live.userTranscript || live.modelTranscript) && (
             <div className="voice-transcript-box">
               <div className="vt-row">
-                <span className="vt-label">You:</span>
+                <span className="vt-label">
+                  {live.connected && <span className="live-pulse-dot" aria-hidden="true" />}
+                  You:
+                </span>
                 <span>{live.userTranscript || (live.connected ? "Listening… speak naturally" : "—")}</span>
               </div>
               <div className="vt-row">
@@ -982,11 +1220,17 @@ export function GuidedSim({ onOpenSandbox }: Props) {
               <div className="choice-row-with-voice">
                 <div className="guided-choices">
                   <button className="guided-choice-card" onClick={tryBiggerRoom}>
-                    <div className="guided-choice-title">Find a bigger room</div>
+                    <div className="choice-head-row">
+                      <div className="guided-choice-title">Find a bigger room</div>
+                      <span className="choice-key">OPT A</span>
+                    </div>
                     <div className="guided-choice-fix">{biggerTradeoff}</div>
                   </button>
                   <button className="guided-choice-card" onClick={trySecondRoom}>
-                    <div className="guided-choice-title">Open a second room</div>
+                    <div className="choice-head-row">
+                      <div className="guided-choice-title">Open a second room</div>
+                      <span className="choice-key">OPT B</span>
+                    </div>
                     <div className="guided-choice-fix">
                       Costs S$250 more, and splits guests across two rooms.
                     </div>
@@ -1044,15 +1288,21 @@ export function GuidedSim({ onOpenSandbox }: Props) {
               <div className="choice-row-with-voice">
                 <div className="guided-choices">
                   <button className="guided-choice-card" onClick={tryMoveTalk}>
-                    <div className="guided-choice-title">
-                      Move talk to {fmtTime(baseSnapshot.speaker_arrival_min)}
+                    <div className="choice-head-row">
+                      <div className="guided-choice-title">
+                        Move talk to {fmtTime(baseSnapshot.speaker_arrival_min)}
+                      </div>
+                      <span className="choice-key">OPT A</span>
                     </div>
                     <div className="guided-choice-fix">
                       Costs S$0, but student demos go first at {fmtTime(keynoteStart)}.
                     </div>
                   </button>
                   <button className="guided-choice-card" onClick={tryExpressCar}>
-                    <div className="guided-choice-title">Book an express car</div>
+                    <div className="choice-head-row">
+                      <div className="guided-choice-title">Book an express car</div>
+                      <span className="choice-key">OPT B</span>
+                    </div>
                     <div className="guided-choice-fix">
                       Costs S$120 more, and she still arrives late after {fmtTime(keynoteStart)}.
                     </div>
@@ -1097,13 +1347,19 @@ export function GuidedSim({ onOpenSandbox }: Props) {
               <div className="choice-row-with-voice">
                 <div className="guided-choices">
                   <button className="guided-choice-card" onClick={tryTrimWrap}>
-                    <div className="guided-choice-title">End Q&amp;A 20 min earlier</div>
+                    <div className="choice-head-row">
+                      <div className="guided-choice-title">End Q&amp;A 20 min earlier</div>
+                      <span className="choice-key">OPT A</span>
+                    </div>
                     <div className="guided-choice-fix">
                       Costs S$0, and guarantees clean teardown before {activeVenue.closes_label}.
                     </div>
                   </button>
                   <button className="guided-choice-card" onClick={tryPayOvertime}>
-                    <div className="guided-choice-title">Pay overtime (+30 min)</div>
+                    <div className="choice-head-row">
+                      <div className="guided-choice-title">Pay overtime (+30 min)</div>
+                      <span className="choice-key">OPT B</span>
+                    </div>
                     <div className="guided-choice-fix">
                       Costs S$200 more, keeps the full Q&amp;A window open.
                     </div>
@@ -1130,7 +1386,10 @@ export function GuidedSim({ onOpenSandbox }: Props) {
             )}
 
             {isPlaying && (
-              <div className="guided-playing-note">Watching {fmtTime(Math.round(simTimeMin))}…</div>
+              <div className="guided-playing-note">
+                <span className="live-pulse-dot" aria-hidden="true" />
+                Watching {fmtTime(Math.round(simTimeMin))}…
+              </div>
             )}
           </div>
 
@@ -1175,8 +1434,8 @@ export function GuidedSim({ onOpenSandbox }: Props) {
         /* FINAL WORKING PLAN */
         <>
           {lastMove && (
-            <div className="move-grade-strip">
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 9 }}>
+            <div className={`move-grade-strip tone-${lastMove.grade}`}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                 <span className={`grade-chip grade-${lastMove.grade === "Brilliant" ? "Excellent" : lastMove.grade}`}>
                   {lastMove.symbol} {lastMove.grade}
                 </span>

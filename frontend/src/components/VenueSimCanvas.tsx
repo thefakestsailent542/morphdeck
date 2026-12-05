@@ -39,35 +39,36 @@ interface HitZones {
 }
 
 const COLORS = {
-  paper: "#faf8f4",
-  gridLine: "#ece6da",
-  oak: "#e9e3d5",
-  oakDark: "#d4cab5",
-  oakTrim: "#a89b82",
-  floor: "#f6f2e9",
-  ink: "#18181b",
-  muted: "#57534e",
-  faint: "#78716c",
-  teal: "#0f766e",
-  tealSoft: "#ccfbf1",
-  tealBg: "#f0fdfa",
-  crimson: "#b91c1c",
-  crimsonSoft: "#fee2e2",
-  amber: "#d97706",
-  amberSoft: "#fef3c7",
-  indigo: "#4338ca",
+  paper: "#f8f4ec",
+  gridLine: "rgba(184, 172, 150, 0.24)",
+  gridMajor: "rgba(154, 140, 116, 0.36)",
+  oak: "#ebe3d3",
+  oakDark: "#cfc3ac",
+  oakTrim: "#9e8c6e",
+  floor: "#f6f1e6",
+  ink: "#171719",
+  muted: "#544f47",
+  faint: "#7b7468",
+  teal: "#0e645c",
+  tealSoft: "#ccebe6",
+  tealBg: "#edf8f6",
+  crimson: "#b42318",
+  crimsonSoft: "#fee4e2",
+  amber: "#b0731a",
+  amberSoft: "#fbf0d9",
+  indigo: "#3730a3",
   indigoSoft: "#e0e7ff",
-  white: "#ffffff",
-  wall: "#27272a",
+  white: "#fdfbf7",
+  wall: "#1f1f22",
 };
 
 const GUEST_PALETTE = [
-  "#0f766e", // teal
-  "#4338ca", // indigo
-  "#334155", // slate
-  "#0369a1", // sky ink
-  "#3f6212", // olive
-  "#6d28d9", // violet
+  "#0e645c", // architectural pine
+  "#3730a3", // deep indigo
+  "#334155", // drafting slate
+  "#0369a1", // prussian blue
+  "#4d6b22", // moss olive
+  "#6d28d9", // plum ink
 ];
 
 const SIM_START_MIN = 1020; // 5:00 PM
@@ -414,13 +415,28 @@ export function VenueSimCanvas({
         simT >= venue.closes_at_min &&
         (activeSlot !== null || lastEnd > venue.closes_at_min);
 
-      // 1. Background paper & architectural drafting grid
+      // 1. Background paper, warm studio overhead wash & dual-scale drafting grid
       ctx.fillStyle = COLORS.paper;
       ctx.fillRect(0, 0, W, H);
 
+      const studioGlow = ctx.createRadialGradient(
+        W * 0.5,
+        H * 0.25,
+        24,
+        W * 0.5,
+        H * 0.45,
+        Math.max(W, H) * 0.78
+      );
+      studioGlow.addColorStop(0, "rgba(255, 253, 248, 0.72)");
+      studioGlow.addColorStop(0.65, "rgba(248, 244, 236, 0.1)");
+      studioGlow.addColorStop(1, "rgba(222, 212, 194, 0.34)");
+      ctx.fillStyle = studioGlow;
+      ctx.fillRect(0, 0, W, H);
+
+      const gridStep = 24;
+      const majorStep = gridStep * 3;
       ctx.strokeStyle = COLORS.gridLine;
       ctx.lineWidth = 1;
-      const gridStep = 24;
       ctx.beginPath();
       for (let gx = 0.5; gx < W; gx += gridStep) {
         ctx.moveTo(gx, 0);
@@ -430,6 +446,32 @@ export function VenueSimCanvas({
         ctx.moveTo(0, gy);
         ctx.lineTo(W, gy);
       }
+      ctx.stroke();
+
+      // Major drafting lines every 72px
+      ctx.strokeStyle = COLORS.gridMajor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = 0.5; gx < W; gx += majorStep) {
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+      }
+      for (let gy = 0.5; gy < H; gy += majorStep) {
+        ctx.moveTo(0, gy);
+        ctx.lineTo(W, gy);
+      }
+      ctx.stroke();
+
+      // Subtle architectural corner registration marks
+      ctx.strokeStyle = "rgba(158, 140, 110, 0.45)";
+      ctx.lineWidth = 1;
+      const cm = 7;
+      const cl = 8;
+      ctx.beginPath();
+      ctx.moveTo(cm, cm + cl); ctx.lineTo(cm, cm); ctx.lineTo(cm + cl, cm);
+      ctx.moveTo(W - cm - cl, cm); ctx.lineTo(W - cm, cm); ctx.lineTo(W - cm, cm + cl);
+      ctx.moveTo(cm, H - cm - cl); ctx.lineTo(cm, H - cm); ctx.lineTo(cm + cl, H - cm);
+      ctx.moveTo(W - cm - cl, H - cm); ctx.lineTo(W - cm, H - cm); ctx.lineTo(W - cm, H - cm - cl);
       ctx.stroke();
 
       // 2. Top Speaker Travel Bar
@@ -442,6 +484,10 @@ export function VenueSimCanvas({
       };
       hitZonesRef.current.travelBar = travelBar;
 
+      ctx.save();
+      ctx.shadowColor = "rgba(23, 23, 25, 0.06)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
       roundRectPath(
         ctx,
         travelBar.x,
@@ -451,8 +497,18 @@ export function VenueSimCanvas({
         10
       );
       ctx.fillStyle =
-        hovered === "stage" ? "#f5f1e6" : "rgba(255, 255, 255, 0.9)";
+        hovered === "stage" ? "#f5f0e4" : "rgba(253, 251, 247, 0.94)";
       ctx.fill();
+      ctx.restore();
+
+      roundRectPath(
+        ctx,
+        travelBar.x,
+        travelBar.y,
+        travelBar.w,
+        travelBar.h,
+        10
+      );
       ctx.strokeStyle = keynoteWaiting
         ? COLORS.crimson
         : hovered === "stage"
@@ -757,21 +813,28 @@ export function VenueSimCanvas({
       };
       hitZonesRef.current.venueHeader = venueHeader;
 
-      // Soft architectural drop shadow
+      // Soft architectural drop shadow (studio elevation)
       ctx.save();
-      ctx.shadowColor = "rgba(24, 24, 27, 0.08)";
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 4;
+      ctx.shadowColor = "rgba(23, 23, 25, 0.11)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 6;
       roundRectPath(ctx, roomX, roomY, roomW, roomH, 12);
       ctx.fillStyle = COLORS.floor;
       ctx.fill();
       ctx.restore();
 
-      // Subtle architectural floor plank lines inside room
+      // Subtle architectural floor plank lines & studio floor wash inside room
       ctx.save();
       roundRectPath(ctx, roomX, roomY, roomW, roomH, 12);
       ctx.clip();
-      ctx.strokeStyle = "rgba(212, 202, 181, 0.38)";
+
+      const floorGrad = ctx.createLinearGradient(roomX, roomY + headerH, roomX + roomW, roomY + roomH);
+      floorGrad.addColorStop(0, "rgba(255, 253, 248, 0.55)");
+      floorGrad.addColorStop(1, "rgba(232, 223, 206, 0.32)");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(roomX, roomY + headerH, roomW, roomH - headerH);
+
+      ctx.strokeStyle = "rgba(196, 184, 160, 0.34)";
       ctx.lineWidth = 1;
       for (let fy = roomY + headerH + 18; fy < roomY + roomH; fy += 18) {
         ctx.beginPath();
@@ -1149,10 +1212,23 @@ export function VenueSimCanvas({
       };
       const { seats, seatSize } = computeSeatLayout(venue.capacity, seatArea);
 
-      // Draw every architectural chair in the venue
+      // Draw every architectural chair in the venue with subtle grounded shadow
       for (let s = 0; s < seats.length; s++) {
         const seat = seats[s];
         const half = seatSize / 2;
+
+        // Grounded contact shadow under chair
+        ctx.fillStyle = "rgba(23, 23, 25, 0.09)";
+        roundRectPath(
+          ctx,
+          seat.x - half + 0.6,
+          seat.y - half + 1.6,
+          seatSize,
+          seatSize,
+          3
+        );
+        ctx.fill();
+
         // Seat cushion
         roundRectPath(
           ctx,
@@ -1266,12 +1342,18 @@ export function VenueSimCanvas({
           // Note: spawnPt is outside room clip, so we only draw inside guests here if gx >= roomX - 2,
           // and draw plaza/outside guests after restoring the room clip.
           if (gx >= roomX - 2) {
+            // Subtle contact shadow under guest token
+            ctx.fillStyle = "rgba(23, 23, 25, 0.18)";
+            ctx.beginPath();
+            ctx.arc(gx + 0.4, gy + 1.5, avatarR + 0.2, 0, Math.PI * 2);
+            ctx.fill();
+
             ctx.fillStyle = GUEST_PALETTE[i % GUEST_PALETTE.length];
             ctx.beginPath();
             ctx.arc(gx, gy, avatarR, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = COLORS.white;
-            ctx.lineWidth = 1.3;
+            ctx.lineWidth = 1.4;
             ctx.stroke();
 
             if (hasPlate && !isSeated) {
@@ -1359,8 +1441,13 @@ export function VenueSimCanvas({
       // End room interior clip
       ctx.restore();
 
-      // 9. Crisp Architectural Room Walls + Door Swing Arc
+      // 9. Crisp Architectural Double-Hairline Room Walls + Door Swing Arc
       ctx.save();
+      roundRectPath(ctx, roomX - 3, roomY - 3, roomW + 6, roomH + 6, 14);
+      ctx.strokeStyle = "rgba(158, 140, 110, 0.32)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
       roundRectPath(ctx, roomX, roomY, roomW, roomH, 12);
       ctx.strokeStyle = hovered === "venue" ? COLORS.teal : COLORS.wall;
       ctx.lineWidth = 2.6;
@@ -1456,12 +1543,17 @@ export function VenueSimCanvas({
               gy = lerp(spawnPt.y, doorPoint.y + (h3 - 0.5) * 14, p);
             }
             if (gx < roomX - 2) {
+              ctx.fillStyle = "rgba(23, 23, 25, 0.16)";
+              ctx.beginPath();
+              ctx.arc(gx + 0.4, gy + 1.5, avatarR + 0.2, 0, Math.PI * 2);
+              ctx.fill();
+
               ctx.fillStyle = GUEST_PALETTE[i % GUEST_PALETTE.length];
               ctx.beginPath();
               ctx.arc(gx, gy, avatarR, 0, Math.PI * 2);
               ctx.fill();
               ctx.strokeStyle = COLORS.white;
-              ctx.lineWidth = 1.3;
+              ctx.lineWidth = 1.4;
               ctx.stroke();
             }
           }
@@ -1490,13 +1582,18 @@ export function VenueSimCanvas({
               ? Math.sin(animSec * 5 + ovIdx) * 1.1
               : 0);
 
-          // Crimson overflow avatar
+          // Grounded shadow + Crimson overflow avatar
+          ctx.fillStyle = "rgba(180, 35, 24, 0.22)";
+          ctx.beginPath();
+          ctx.arc(gx + 0.4, gy + 1.6, avatarR + 0.6, 0, Math.PI * 2);
+          ctx.fill();
+
           ctx.fillStyle = COLORS.crimson;
           ctx.beginPath();
           ctx.arc(gx, gy, avatarR + 0.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = COLORS.white;
-          ctx.lineWidth = 1.3;
+          ctx.lineWidth = 1.4;
           ctx.stroke();
         }
       }

@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MorphDeck — JustBuildLah Gemini 4 Pitch Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --paper: #f7f4ec;
+      --card: #ffffff;
+      --subtle: #ede8dc;
+      --line: #ddd6c7;
+      --line-strong: #c8bfa9;
+      --ink: #18181b;
+      --muted: #57534e;
+      --faint: #78716c;
+      --teal: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-border: #5eead4;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --crimson: #b91c1c;
+      --crimson-bg: #fef2f2;
+      --crimson-border: #fca5a5;
+      --indigo: #3730a3;
+      --indigo-bg: #eef2ff;
+      --serif: "Fraunces", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: #141311;
+      color: var(--ink);
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck-viewport {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .slide {
+      display: none;
+      width: min(1280px, 100%);
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 44px);
+      background: var(--paper);
+      background-image:
+        linear-gradient(rgba(24, 24, 27, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 24, 27, 0.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+      border-radius: 18px;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+      padding: 52px 64px 44px;
+      position: relative;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      animation: slideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active { display: flex; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Slide Header & Footer */
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      text-transform: none;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--paper);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      padding: 12px 0;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(44px, 5vw, 68px);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(32px, 3.6vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .lead {
+      font-size: clamp(18px, 1.8vw, 23px);
+      line-height: 1.45;
+      color: var(--muted);
+      max-width: 820px;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: -14px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(24, 24, 27, 0.04);
+    }
+
+    .card.crimson { background: var(--crimson-bg); border-color: var(--crimson-border); }
+    .card.teal { background: var(--teal-bg); border-color: var(--teal-border); }
+    .card.amber { background: var(--amber-bg); border-color: var(--amber-border); }
+    .card.dark { background: var(--ink); border-color: var(--ink); color: #f8fafc; }
+
+    .card-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--faint);
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-family: var(--serif);
+      font-size: 21px;
+      margin-bottom: 8px;
+      letter-spacing: -0.015em;
+    }
+
+    .card p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .card.dark p { color: #cbd5e1; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      background: var(--subtle);
+      color: var(--ink);
+    }
+
+    .badge.excellent { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-border); }
+    .badge.blunder { background: var(--crimson-bg); color: var(--crimson); border-color: var(--crimson-border); }
+    .badge.inaccuracy { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+
+    .cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 17px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      width: fit-content;
+      box-shadow: 0 10px 24px rgba(24, 24, 27, 0.18);
+    }
+
+    .cta-link:hover { background: #27272a; }
+
+    .url-box {
+      font-family: var(--mono);
+      font-size: 15px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1.5px solid var(--line-strong);
+      color: var(--ink);
+      display: inline-block;
+    }
+
+    /* Footer */
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--faint);
+    }
+
+    /* On-screen Presenter Controls (hidden in print) */
+    .controls {
+      position: fixed;
+      bottom: 14px;
+      right: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(24, 24, 27, 0.88);
+      backdrop-filter: blur(10px);
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 50;
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .notes-bar {
+      display: none;
+      position: fixed;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(960px, calc(100vw - 40px));
+      background: rgba(24, 24, 27, 0.94);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      z-index: 60;
+    }
+
+    .notes-bar.open { display: block; }
+    .notes-bar strong { color: #5eead4; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 4px; }
+
+    /* Print to PDF: 1 crisp landscape slide per page */
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html, body { background: var(--paper); overflow: visible; height: auto; }
+      .deck-viewport { display: block; padding: 0; width: 100%; height: auto; }
+      .slide {
+        display: flex !important;
+        width: 100vw;
+        height: 100vh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+      .controls, .notes-bar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active" data-notes="0:00–0:15 — Hi everyone, I'm Aaron. I built MorphDeck: an interactive 2D event-crisis simulator powered by Gemini and Cloud Run. Instead of asking a chatbot for advice during a last-minute crisis, MorphDeck lets you test your plan visually before real people show up.">
+      <div class="slide-top">
+        <span class="brand-mark"><span class="brand-icon">M</span> MorphDeck</span>
+        <span>JUSTBUILDLAH GEMINI 4 &bull; SINGAPORE</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="kicker">INTERACTIVE 2D EVENT STRATEGY SIMULATOR</div>
+        <h1>Test your event plan<br/>before real people show up.</h1>
+        <p class="lead">
+          Drop messy last-minute chaos — cancelled venues, overflowing RSVPs, delayed speakers — and watch
+          what actually breaks on a live 2D room board, guided by honest chess-style Gemini analysis and live voice.
+        </p>
+
+        <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:6px;">
+          <span class="badge excellent">Gemini 4 (Hydrogen)</span>
+          <span class="badge">Gemini Live Native Audio</span>
+          <span class="badge">Cloud Run + Firestore</span>
+          <span class="badge">Aaron Tan &bull; Live &amp; Open Source</span>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>morphdeck-992897151499.asia-southeast1.run.app</span>
+        <span>01 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: THE PROBLEM -->
+    <section class="slide" data-notes="0:15–0:35 — Picture organizing a student meetup 48 hours before launch. Your hall floods, 60 people RSVP'd for a 40-seat backup room, and your keynote speaker's flight is delayed. If you paste that into a chatbot, you get 500 words of advice that still hides tradeoffs. You don't need another wall of text — you need to see what breaks.">
+      <div class="slide-top">
+        <span class="brand-mark"><span class="brand-icon">M</span> MorphDeck</span>
+        <span>01 &bull; THE PROBLEM</span>
+      </div>
+
+      <div class="slide-body">
+        <h2>Last-minute event chaos doesn’t<br/>need another chatbot summary.</h2>
+
+        <div class="grid-2">
+          <div class="card crimson">
+            <div class="card-num">WHAT HAPPENS TODAY</div>
+            <h3>Walls of text hide real consequences.</h3>
+            <p style="margin-top:10px;">
+              Conflicting emails, panicked Telegram threads, and generic AI chat summaries force organisers to do
+              mental math under pressure — missing seat shortfalls, empty stages, and venue curfews until guests are already at the door.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-num">THE REALITY (48 HOURS TO LAUNCH)</div>
+            <h3>One broken constraint cascades into three.</h3>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px; font-family:var(--mono); font-size:13.5px;">
+              <div><span style="color:var(--crimson); font-weight:700;">✕ SEATS:</span> 60 RSVPs vs. 40-seat backup room</div>
+              <div><span style="color:var(--amber); font-weight:700;">✕ TIMING:</span> Speaker lands 7:45 PM, keynote at 6:00 PM</div>
+              <div><span style="color:var(--crimson); font-weight:700;">✕ CURFEW:</span> Fixing the talk pushes Q&amp;A past 9:30 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>"You don't need more AI text. You need to see what breaks."</span>
+        <span>02 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: THE SOLUTION / CORE LOOP -->
+    <section class="slide" data-notes="0:35–0:55 — MorphDeck combines a live 2D room simulation with Chess.com-style move review. Step 1: press 'See what happens' — every dot is one guest, so you literally watch 20 people pile up outside in red. Step 2: test a choice, type your own fix, or consult Gemini. Step 3: get an honest chess grade with why it works or fails, retry any move, and ship a real live brief and calendar invite.">
+      <div class="slide-top">
+        <span class="brand-mark"><span class="brand-icon">M</span> MorphDeck</span>
+        <span>02 &bull; HOW IT WORKS</span>
+      </div>
+
+      <div class="slide-body">
+        <h2>Chess.com move review meets<br/>a playable 2D venue world.</h2>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="card-num">STEP 01</div>
+            <h3>See what happens</h3>
+            <p>Each dot is one guest. Watch 40 people sit down while 20 wait outside in red, or watch the stage flash empty.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-num">STEP 02</div>
+            <h3>Try any fix</h3>
+            <p>Pick a tradeoff, <strong>type your own custom idea</strong>, click <strong>Consult AI</strong>, or talk through it via <strong>Gemini Live</strong>.</p>
+          </div>
+
+          <div class="card teal">
+            <div class="card-num">STEP 03</div>
+            <h3>Honest move grade</h3>
+            <p>Gemini grades every move (<strong>!!</strong>, <strong>!</strong>, <strong>?!</strong>, <strong>?</strong>, <strong>??</strong>) with real math &amp; lets you retry any decision.</p>
+          </div>
+
+          <div class="card dark">
+            <div class="card-num" style="color:#5eead4;">STEP 04</div>
+            <h3>Ship the real plan</h3>
+            <p>Outputs the revised schedule, ready-to-send guest message, live Cloud Run <code>/brief</code> page &amp; <code>.ics</code> invite.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>Zero tutorial required — one problem at a time</span>
+        <span>03 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: LIVE DEMO -->
+    <section class="slide" data-notes="0:55–2:15 — Switch to the live Cloud Run tab now! Beat 1: Click Student AI Meetup → See what happens (watch 20 guests stuck outside). Beat 2: Type 'squeeze 60 people into 40 seats' → watch Gemini catch it as a ?? Blunder. Beat 3: Pick bigger room (!! Excellent), then on Problem 2 click Consult AI (show honest unverified warning + grading) or Ask by voice (live audio + transcript). Beat 4: Solve Curfew & hit Publish live page & .ics!">
+      <div class="slide-top">
+        <span class="brand-mark"><span class="brand-icon">M</span> MorphDeck</span>
+        <span>03 &bull; LIVE DEMO</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="kicker">LIVE ON GOOGLE CLOUD RUN (SINGAPORE)</div>
+        <h1>Let’s play through a crisis live.</h1>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-num">1. WATCH IT BREAK</div>
+            <h3>60 guests, 40 seats</h3>
+            <p>Press <strong>See what happens</strong> — 40 sit inside, 20 pile up outside in red.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">2. TEST &amp; GRADE</div>
+            <h3>Try a bad idea + AI idea</h3>
+            <p>Type <em>"squeeze 60 into 40"</em> (<strong>?? Blunder</strong>), then consult Gemini or ask by voice.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">3. REAL EXECUTION</div>
+            <h3>Publish live brief &amp; .ics</h3>
+            <p>Resolve speaker delay &amp; curfew, then publish a real public Cloud Run brief page.</p>
+          </div>
+        </div>
+
+        <a class="cta-link" href="https://morphdeck-992897151499.asia-southeast1.run.app" target="_blank" rel="noreferrer">
+          Open Live App: morphdeck-992897151499.asia-southeast1.run.app &rarr;
+        </a>
+      </div>
+
+      <div class="slide-foot">
+        <span>Also works for any user's own crisis via "Use my own event"</span>
+        <span>04 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: HONEST GUARDRAILED AI -->
+    <section class="slide" data-notes="2:15–2:35 — What makes our AI different from a sycophantic chatbot? Two things. First, it pushes back on bad human ideas — typing 'squeeze 60 into 40 seats' gets caught immediately as a Blunder. Second, it doubts itself — AI suggestions pass a 3-layer physical constraint guardrail, are labeled 'May have blind spots' with explicit uncertainty, and get graded by the exact same evaluator.">
+      <div class="slide-top">
+        <span class="brand-mark"><span class="brand-icon">M</span> MorphDeck</span>
+        <span>04 &bull; WHY THE AI IS DIFFERENT</span>
+      </div>
+
+      <div class="slide-body">
+        <h2>AI that pushes back on bad moves<br/>— and doubts its own ideas.</h2>
+
+        <div class="grid-2">
+          <div class="card crimson">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="card-num" style="margin:0;">USER-TYPED FIX</span>
+              <span class="badge blunder">?? Blunder</span>
+            </div>
+            <h3>“Squeeze 60 people into 40 chairs”</h3>
+            <p style="margin-top:8px;">
+              <strong>Caught instantly:</strong> Breaks physical capacity &amp; fire safety — leaves 20 people standing.
+              Blocks progress and lets you retry instead of politely agreeing.
+            </p>
+          </div>
+
+          <div class="card amber">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="card-num" style="margin:0;">3-LAYER AI GUARDRAIL</span>
+              <span class="badge inaccuracy">AI Suggestion (Unverified)</span>
+            </div>
+            <h3>Never blindly stamped “Brilliant”</h3>
+            <p style="margin-top:8px;">
+              Every AI idea is verified against real seats &amp; budget, rejects unworkable gimmicks, flags
+              <strong>honest tradeoffs &amp; uncertainty</strong> (e.g. CTE traffic, venue confirmation), and is graded on click.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>Deterministic constraint checks + Gemini reasoning = zero hallucinated math</span>
+        <span>05 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: ARCHITECTURE -->
+    <section class="slide" data-notes="2:35–2:50 — Under the hood, MorphDeck is a clean single-container FastAPI + React/Vite app deployed on Cloud Run in Singapore. Gemini 4 (gemini-4-hydrogen) powers custom mission generation, guardrailed creative suggestions, and chess-style move evaluation; Gemini Live native audio powers bidirectional live voice with real-time transcripts; Firestore persists briefs and sessions; and Secret Manager protects credentials.">
+      <div class="slide-top">
+        <span class="brand-mark"><span class="brand-icon">M</span> MorphDeck</span>
+        <span>05 &bull; ARCHITECTURE</span>
+      </div>
+
+      <div class="slide-body">
+        <h2>Native Gemini multimodality<br/>on Google Cloud Run.</h2>
+
+        <div class="grid-4">
+          <div class="card teal">
+            <div class="card-num">VOICE CO-OP</div>
+            <h3>Gemini Live Audio</h3>
+            <p><code>gemini-2.5-flash-native-audio</code> over WebSockets: 16kHz mic PCM in, 24kHz audio + live user &amp; AI transcripts out.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-num">REASONING &amp; LEVELS</div>
+            <h3>Gemini 4 Engine</h3>
+            <p><code>gemini-4-hydrogen</code> grades custom moves, invents guardrailed ideas, and builds new 2D levels from raw user text.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-num">PLAYABLE UI</div>
+            <h3>60fps 2D Canvas</h3>
+            <p>React + TypeScript + HTML5 Canvas + GSAP choreography. Zero heavy 3D lag; readable on any projector.</p>
+          </div>
+
+          <div class="card dark">
+            <div class="card-num" style="color:#5eead4;">GOOGLE CLOUD</div>
+            <h3>Cloud Run + Firestore</h3>
+            <p>Single container in <code>asia-southeast1</code>, Firestore persistence for live <code>/brief/&lt;id&gt;</code> pages, Secret Manager for keys.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>MIT Open Source &bull; Zero secrets in Git &bull; Live in asia-southeast1</span>
+        <span>06 / 07</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: CLOSING -->
+    <section class="slide" data-notes="2:50–3:00 — MorphDeck turns overwhelming last-minute event chaos into a clear 2D room where anyone can test ideas, see consequences immediately, get honest Gemini feedback, and walk away with a working schedule and live guest brief. Try it live right now — thank you!">
+      <div class="slide-top">
+        <span class="brand-mark"><span class="brand-icon">M</span> MorphDeck</span>
+        <span>06 &bull; TRY IT LIVE</span>
+      </div>
+
+      <div class="slide-body" style="align-items:flex-start;">
+        <div class="kicker">FROM CHAOS TO A WORKING PLAN IN 60 SECONDS</div>
+        <h1>See what breaks.<br/>Fix it before guests arrive.</h1>
+
+        <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+          <div class="url-box"><strong>Live App:</strong> https://morphdeck-992897151499.asia-southeast1.run.app</div>
+          <div class="url-box"><strong>GitHub:</strong> https://github.com/thefakestsailent542/morphdeck</div>
+        </div>
+
+        <p class="lead" style="margin-top:8px; font-size:18px;">
+          Open <strong>Student AI Meetup</strong>, try <strong>Hackathon Finals</strong>, or paste your own crisis into <strong>Use my own event</strong>.
+        </p>
+      </div>
+
+      <div class="slide-foot">
+        <span>Thank you &bull; Built by Aaron Tan at JustBuildLah Gemini 4</span>
+        <span>07 / 07</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Speaker Notes Overlay (Press N) -->
+  <div id="notesBar" class="notes-bar">
+    <strong>Speaker Notes (Press N to hide)</strong>
+    <div id="notesText"></div>
+  </div>
+
+  <!-- Minimal Floating Deck Controls -->
+  <div class="controls">
+    <button class="ctrl-btn" onclick="prevSlide()">← Prev</button>
+    <span id="counter" style="color:#94a3b8; font-family:var(--mono); font-size:12px; padding:0 6px;">1 / 7</span>
+    <button class="ctrl-btn" onclick="nextSlide()">Next →</button>
+    <button class="ctrl-btn" onclick="toggleNotes()">Notes (N)</button>
+    <button class="ctrl-btn" onclick="toggleFullscreen()">Fullscreen (F)</button>
+    <button class="ctrl-btn" onclick="window.print()">PDF</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+      document.getElementById('notesText').textContent = slides[idx].dataset.notes || '';
+    }
+
+    function nextSlide() { idx = Math.min(slides.length - 1, idx + 1); render(); }
+    function prevSlide() { idx = Math.max(0, idx - 1); render(); }
+    function toggleNotes() { document.getElementById('notesBar').classList.toggle('open'); }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key.toLowerCase() === 'n') toggleNotes();
+      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    });
+
+    render();
+  </script>
+</body>
+</html>

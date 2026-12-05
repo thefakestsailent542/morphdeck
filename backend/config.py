@@ -47,7 +47,7 @@ class Settings:
     def __init__(self) -> None:
         self.gcp_project: str = os.getenv("GOOGLE_CLOUD_PROJECT") or os.getenv("GCP_PROJECT") or ""
         self.gemini_api_key: str = get_config_value("GEMINI_API_KEY")
-        self.gemini_flash_model: str = os.getenv("GEMINI_FLASH_MODEL", "gemini-3.6-flash")
+        self.gemini_flash_model: str = os.getenv("GEMINI_FLASH_MODEL", "gemini-4-hydrogen")
         self.gemini_live_model: str = os.getenv(
             "GEMINI_LIVE_MODEL", "gemini-2.5-flash-native-audio-preview-12-2025"
         )

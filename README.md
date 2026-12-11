@@ -33,7 +33,7 @@ Browser (React 18 + Vite + TypeScript + 2D HTML5 Canvas + Web Audio PCM)
    ├── Bidirectional Audio WS (/ws/live/{id}) ──────┤
    │                                                ▼
    │                         Cloud Run Container (FastAPI + Uvicorn, Python 3.12)
-   │                            ├── backend/strategy_engine.py  ──► Gemini 3.5 Flash Lite
+   │                            ├── backend/strategy_engine.py  ──► Gemini 4 Hydrogen
    │                            │     (move grading, custom missions, AI advisor, custom ideas)
    │                            ├── backend/live_conductor.py   ──► Gemini 2.5 Native Audio Live
    │                            │     (16kHz/24kHz PCM voice, live transcripts, tool calls)
@@ -47,7 +47,7 @@ Browser (React 18 + Vite + TypeScript + 2D HTML5 Canvas + Web Audio PCM)
 | Component | Model / Service | Role in MorphDeck |
 |---|---|---|
 | **Real-Time Voice Co-Pilot** | **Gemini 2.5 Native Audio Live** (`gemini-2.5-flash-native-audio-preview-12-2025`) | Bidirectional WebSocket audio stream (`/ws/live/{session_id}`) with barge-in, live input/output transcription, proactive crisis alerts, and non-blocking function calling (`switch_venue`, `move_timeline_event`, `update_constraint`, `resolve_conflict`, `select_option`, `redirect_agent`, `dispatch_action`). |
-| **Strategy & Grading Engine** | **Gemini 3.5 Flash Lite** (`gemini-3.5-flash-lite`) | Low-latency structured JSON reasoning for chess-style move evaluation, custom user idea grading, honest "Consult AI" suggestions (with explicit uncertainty flags), custom event parsing from messy text/uploads, and tactical card invention. |
+| **Strategy & Grading Engine** | **Gemini 4 Hydrogen** (`gemini-4-hydrogen`) | Low-latency structured JSON reasoning for chess-style move evaluation, custom user idea grading, honest "Consult AI" suggestions (with explicit uncertainty flags), custom event parsing from messy text/uploads, and tactical card invention. |
 | **Compute & WebSockets** | **Google Cloud Run** (`asia-southeast1`) | Multi-stage Docker build (Node 22 frontend + Python 3.12 FastAPI runtime) with `--session-affinity` and `--timeout=3600` for uninterrupted live audio & SSE streams. |
 | **Persistence** | **Google Cloud Firestore** | Persists active sessions (`sessions`) and published public event briefs (`briefs`) across container restarts; automatic in-memory fallback for zero-config local dev. |
 | **Secrets** | **GCP Secret Manager** | Injects `GEMINI_API_KEY` (and optional webhook/email tokens) securely at runtime on Cloud Run — zero credentials in git. |
@@ -100,7 +100,7 @@ morphdeck/
 ```bash
 cp .env.example .env
 # Edit .env and set GEMINI_API_KEY=...
-# Optional: set GEMINI_FLASH_MODEL=gemini-3.5-flash-lite
+# Optional: set GEMINI_FLASH_MODEL=gemini-4-hydrogen
 ```
 
 > `.env` is excluded via `.gitignore` and never committed. When `GOOGLE_CLOUD_PROJECT` is unset locally, MorphDeck automatically uses its in-memory store so you can run locally without GCP credentials.
@@ -136,7 +136,7 @@ gcloud run deploy morphdeck \
   --session-affinity \
   --timeout=3600 \
   --memory=1Gi \
-  --set-env-vars="GOOGLE_CLOUD_PROJECT=justbuildlah2026,GEMINI_FLASH_MODEL=gemini-3.5-flash-lite,GEMINI_LIVE_MODEL=gemini-2.5-flash-native-audio-preview-12-2025" \
+  --set-env-vars="GOOGLE_CLOUD_PROJECT=justbuildlah2026,GEMINI_FLASH_MODEL=gemini-4-hydrogen,GEMINI_LIVE_MODEL=gemini-2.5-flash-native-audio-preview-12-2025" \
   --set-secrets="GEMINI_API_KEY=GEMINI_API_KEY:latest"
 ```
 
@@ -151,7 +151,7 @@ Expected response:
   "store": "firestore",
   "gcp_project": "justbuildlah2026",
   "gemini_configured": true,
-  "flash_model": "gemini-3.5-flash-lite",
+  "flash_model": "gemini-4-hydrogen",
   "live_model": "gemini-2.5-flash-native-audio-preview-12-2025"
 }
 ```
